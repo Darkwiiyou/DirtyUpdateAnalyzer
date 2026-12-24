@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+/build/*
+!/build/compact.json.gz
+/Reports/
+*.exe
+*.dll
+*.zip
+*.pack
+*.dmp
+*.pfx
+*.p12
+*.key
+snapshot.json.gz
+scan-*/

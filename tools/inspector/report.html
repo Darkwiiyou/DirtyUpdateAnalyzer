@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Dirt Town · Update Analyzer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#1d2b2c;font:15px/1.5 system-ui}header{background:#142e32;color:white;padding:26px 4vw;border-top:5px solid #efb549}h1{font-size:clamp(22px,4vw,37px);letter-spacing:-.045em;margin:5px 0}small,header b{font:600 12px monospace;text-transform:uppercase;letter-spacing:1px;color:#edb64d}header p{color:#bdd1cf;margin:0}main{margin:22px 4vw}nav{display:flex;flex-direction:column;gap:3px;max-height:76vh;overflow:auto;position:sticky;top:12px;align-self:start}button,input{font:inherit;border:1px solid #cdd3ce;border-radius:6px;background:white;color:inherit;padding:9px 12px}button{cursor:pointer;text-align:left}button:hover{background:#fae9be}button[aria-current=true]{background:#204c4e;color:white}button:disabled{opacity:.4}button span{float:right;margin-left:10px;font-size:13px;opacity:.8}#layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}#toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}input{flex:1;min-width:150px}#note,.alert{border-left:4px solid #d3982a;background:#fff9e8;padding:12px 16px;overflow-wrap:anywhere}#note{margin:0 0 16px}#count{font:13px monospace}h2{margin:0 0 10px}article{border:1px solid #d6dad3;border-radius:8px;margin:0 0 9px;background:white;padding:12px 16px;overflow-wrap:anywhere}article strong{font:600 15px monospace;color:#125d5b}dl{display:grid;grid-template-columns:minmax(65px,15%) minmax(0,1fr);gap:4px 16px;margin:6px 0 0}dt{font-size:13px;color:#51636a}dd,pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace}dd.old{color:#a34428}dd.new{color:#087154}footer{color:#576964;font-size:13px;margin-top:20px}@media(max-width:760px){#layout{display:block}nav{position:static;flex-direction:row;overflow:auto;margin-bottom:16px}nav button{white-space:nowrap}dl{grid-template-columns:95px 1fr}}
+</style>
+<header><b>Dirt Town &nbsp; / &nbsp; Update Analyzer</b><h1 id="build"></h1><p id="stats"></p></header>
+<main><p id="note"></p><details id="alerts" class="alert" hidden><summary id="alertTitle"></summary><pre id="issues"></pre></details>
+<div id="layout"><nav id="nav" aria-label="Report sections"></nav><section><h2 id="title"></h2>
+<div id="toolbar"><input id="filter" type="search" placeholder="Filter this section by name, path, value or RVA" aria-label="Filter this section"><span id="count"></span><button id="prev">Back</button><button id="next">Next</button></div>
+<div id="list"></div></section></div>
+<footer>Local inspection only. Paths and evidence can contain private information. An address, possible owner or inlined body is a lead. Stack locations can be temporary. A value-only result has no selected address. Validate field ownership, units and behavior in game. Reference paths indicate possible impact. Loader precedence is unknown.</footer></main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const {summary:s,views}=JSON.parse(document.getElementById('payload').textContent);
+const el=id=>document.getElementById(id), set=(id,t)=>el(id).textContent=t;
+const format=x=>typeof x==='string'?x:JSON.stringify(x,null,2);
+const pretty=k=>k.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+const label=b=>b.build||b.revision||b.sha256?.slice(0,12)||'Unknown build';
+set('build',s.baseline?label(s.baseline)+'  →  '+label(s.target):'Inventory · '+label(s.target));
+set('stats',[s.assets+' assets',s.routines.toLocaleString()+' function ranges',s.mods+' mod folders',s.conflicts+' conflicts',s.captures+' matching marks'].join('   /   '));
+let note=s.comparison==='bundled hashes'?'First comparison uses bundled hashes. Supply a previous game or saved scan for old values, translation changes and instruction context.':s.baseline?'Baseline from '+s.comparison+'.':'Inventory only. Keep this scan for the next update.';
+if(s.counts.assets!==undefined)note=s.counts.assets+' changed, added or removed assets · '+s.counts.fields+' configuration differences. '+note;
+set('note',note);
+if(s.warnings.length){el('alerts').hidden=false;set('alertTitle',s.warnings.length+' input warnings');set('issues',s.warnings.join('\n'))}
+let offset=0,section,filtered=[],buttons={},timer;
+const size=25;
+function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function render(){
+ const root=el('list');root.replaceChildren();
+ set('count',(filtered.length?offset+1:0)+'–'+Math.min(offset+size,filtered.length)+' / '+filtered.length);
+ el('prev').disabled=!offset;el('next').disabled=offset+size>=filtered.length;
+ for(const row of filtered.slice(offset,offset+size)){
+  const card=add(root,'article','');
+  const key=['asset','id','name','section','source','previous','function','file','text','rva'].find(k=>typeof row[k]==='string');
+  if(key)add(card,'strong',row[key]);
+  const dl=add(card,'dl','');
+  for(const [k,v] of Object.entries(row)){
+   if(k===key)continue;
+   add(dl,'dt',pretty(k));const box=add(dl,'dd','');box.className=k;
+   const val=format(v);if(val.length>450){const details=add(box,'details','');add(details,'summary','Show details');add(details,'pre',val)}else box.textContent=val;
+  }
+ }
+ if(!filtered.length)add(root,'article','No matching rows.');
+}
+function filter(){const q=el('filter').value.toLowerCase();offset=0;filtered=q?views[section].filter(v=>JSON.stringify(v).toLowerCase().includes(q)):views[section];render()}
+function choose(k){section=k;for(const name in buttons)buttons[name].setAttribute('aria-current',String(k===name));set('title',pretty(k));el('filter').value='';filter()}
+for(const [name,rows] of Object.entries(views)){
+ const button=add(el('nav'),'button',pretty(name));buttons[name]=button;add(button,'span',rows.length.toLocaleString());button.onclick=()=>choose(name);
+}
+el('filter').oninput=()=>{clearTimeout(timer);timer=setTimeout(filter,140)};
+for(const [id,n] of [['prev',-size],['next',size]])el(id).onclick=()=>{offset+=n;render();el('title').scrollIntoView()};
+choose(Object.keys(views)[0]);
+</script></html>
