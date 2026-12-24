@@ -1,10 +1,10 @@
 # DirtyUpdateAnalyzer 1.3.0
 
-**For Dirt Town mod updates only.** Compare builds, check your mods and decide what to retest. The Windows x64 app reads local files and leaves the game, saves and mods untouched. It runs without PowerShell, Python, a mod loader or administrator access.
+**Intended for Dirt Town mod updates only.** Compare builds, check your mods and decide what to retest. The Windows x64 app reads local files and leaves the game, saves and mods untouched. It runs without PowerShell, Python, a mod loader or administrator access.
 
 ## Explore the last two staging4 updates
 
-Open either HTML file in **ExampleReports** from the extracted package. The separate `-reports.zip` contains just these two offline reports. You can read and search them without launching the analyzer or installing the game.
+Open either HTML file in **ExampleReports** from the extracted package. The separate `-reports.zip` contains both offline reports. You can read and search them without launching the analyzer or installing the game.
 
 | Update | Changed assets | Configuration differences |
 |---|---:|---:|
@@ -153,4 +153,10 @@ $env:PYTHONPATH='tools'
 python tools/inspector/reference_data.py build/compact.json.gz <previous-snapshot.json.gz> <current-snapshot.json.gz>
 ~~~
 
-Windows and source packages appear under build/community. The DIGP reader is derived from MasterKnack's work under the included MIT license. The Windows ZIP also includes notices for the iced-x86 decoder and Python runtime.
+Windows, source and reports packages appear under `build/community`.
+
+## License
+
+DirtyUpdateAnalyzer’s original code and documentation are available under the [MIT License](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/blob/main/LICENSE). Keep the copyright and permission notices with copies or substantial portions of the software. The stated mod-update purpose describes the intended workflow. The license permits other uses.
+
+The DIGP reader retains MasterKnack’s separate MIT notice. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the decoder, Python and bundled runtime components. The analyzer license grants no rights to third-party game or mod content.

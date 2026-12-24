@@ -2,6 +2,8 @@
 
 > **Intended for Dirt Town mod updates only.** DirtyUpdateAnalyzer helps mod authors find what changed in a game patch, trace those changes to an existing mod, and decide what to update and retest.
 
+The [MIT License](LICENSE) permits reuse of DirtyUpdateAnalyzer in other projects. Dirt Town mod updates are the intended use. The DIGP reader retains [MasterKnack’s MIT notice](tools/inspector/LICENSE-MasterKnack.txt). See [third-party notices](THIRD_PARTY_NOTICES.txt) for the Windows runtime, decoder and other credits.
+
 [Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.0/DirtTownUpdateAnalyzer-1.3.0-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.0/DirtTownUpdateAnalyzer-1.3.0-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
 
 **Version 1.3.0 is unsigned.** The [release page](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.0) includes a SHA-256 checksum for each ZIP.

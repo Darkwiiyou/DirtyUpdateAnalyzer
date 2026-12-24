@@ -33,6 +33,10 @@ def make_zip(path,files):
 
 def inputs():
     files = {"tools/inspector/"+k:SRC/k for k in PUBLIC}
+    # The development workspace scopes this license to the community edition.
+    scoped = ROOT/"LICENSE-DirtyUpdateAnalyzer.txt"
+    files["LICENSE"] = scoped if scoped.is_file() else ROOT/"LICENSE"
+    files["THIRD_PARTY_NOTICES.txt"] = ROOT/"THIRD_PARTY_NOTICES.txt"
     for name in ("tools/game_files.py","build_community.py","make_examples.py","COMMUNITY.md","tests/test_community.py","Scan.cmd",
                  "desktop/Main.xaml","desktop/Desktop.cs","desktop/Guide.cs","tests/DesktopTest.cs"):
         files[name] = ROOT/name
@@ -45,10 +49,11 @@ def inputs():
 
 
 def package(root,files,payload):
-    # Only the two reviewed HTML documents go in the standalone report ZIP.
-    examples = {name:files[name] for name in EXAMPLES}
-    make_zip(root/f"{NAME}-{VERSION}-reports.zip",examples)
-    make_zip(root/f"{NAME}-{VERSION}-win64.zip",{**payload,**examples})
+    # Both the app and the standalone HTML reports distribute analyzer code.
+    shared = {name:files[name] for name in ("LICENSE",*EXAMPLES)}
+    make_zip(root/f"{NAME}-{VERSION}-reports.zip",shared)
+    make_zip(root/f"{NAME}-{VERSION}-win64.zip",
+             {**payload,**shared,"THIRD_PARTY_NOTICES.txt":files["THIRD_PARTY_NOTICES.txt"]})
     make_zip(root/f"{NAME}-{VERSION}-source.zip",files)
 
 

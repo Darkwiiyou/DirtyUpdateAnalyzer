@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 import subprocess
 
@@ -35,6 +36,31 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(community.DEFAULT_OUT,ROOT/"Reports")
         self.assertEqual(community.VERSION,build_community.VERSION)
         self.assertIn("desktop/Main.xaml",build_community.inputs())
+
+    def test_package_licenses(self):
+        files=build_community.inputs()
+        notice=files["LICENSE"].read_bytes()
+        self.assertTrue(notice.startswith(b"MIT License"))
+        self.assertIn(b"Darkwiiyou",notice)
+        reader="tools/inspector/LICENSE-MasterKnack.txt"
+        self.assertIn(b"MasterKnack",files[reader].read_bytes())
+        notices="THIRD_PARTY_NOTICES.txt"
+        for key in (b"Julian Seward",b"OpenSSL",b"libmpdec",b"Apache License",b"PyInstaller"):
+            self.assertIn(key,files[notices].read_bytes())
+        # Stand in for the large example reports so the test needs no game data.
+        sample=self.root/"sample.html"
+        sample.write_text("sample",encoding="utf8")
+        inputs={"LICENSE":files["LICENSE"],reader:files[reader],notices:files[notices],
+                **{name:sample for name in build_community.EXAMPLES}}
+        with redirect_stdout(io.StringIO()):
+            build_community.package(self.root,inputs,{"LICENSE-MasterKnack.txt":files[reader]})
+        for kind in ("source","win64","reports"):
+            with zipfile.ZipFile(next(self.root.glob(f"*-{kind}.zip"))) as archive:
+                self.assertEqual(archive.read("LICENSE"),notice)
+                if kind!="reports":
+                    self.assertEqual(archive.read(notices),files[notices].read_bytes())
+                    self.assertEqual(archive.read(reader if kind=="source" else "LICENSE-MasterKnack.txt"),
+                                     files[reader].read_bytes())
 
     def test_public_examples(self):
         build = dict(build="123",revision="rev",sha256="0"*64,pack_sha256="1"*64,steam={"account":"private"})
