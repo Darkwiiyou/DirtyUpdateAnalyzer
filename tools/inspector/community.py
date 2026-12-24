@@ -22,7 +22,7 @@ from game_files import DEFAULT_GAME
 import reference_data
 import update_scan as scan
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 DATA = Path(sys._MEIPASS) if FROZEN else HERE
 APP_DIR = Path(sys.executable).parent if FROZEN else HERE.parents[1]
 DEFAULT_OUT = APP_DIR/"Reports"

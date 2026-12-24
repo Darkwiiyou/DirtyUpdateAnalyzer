@@ -16,7 +16,7 @@ PUBLIC = ("community.py","update_scan.py","game_assets.py","game_image.py",
           "executable_map.py","instruction_alignment.py","reference_data.py","packreader.py","asset_graph.py",
           "captures.py","dump_scene.py","report.html","LICENSE-MasterKnack.txt")
 NAME = "DirtTownUpdateAnalyzer"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 DESKTOP = "DirtyUpdateAnalyzer.exe"
 EXAMPLES = ("ExampleReports/staging4-27535554-to-27601761.html",
             "ExampleReports/staging4-27601761-to-27634278.html")
@@ -38,7 +38,8 @@ def inputs():
     files["LICENSE"] = scoped if scoped.is_file() else ROOT/"LICENSE"
     files["THIRD_PARTY_NOTICES.txt"] = ROOT/"THIRD_PARTY_NOTICES.txt"
     for name in ("tools/game_files.py","build_community.py","make_examples.py","COMMUNITY.md","tests/test_community.py","Scan.cmd",
-                 "desktop/Main.xaml","desktop/Desktop.cs","desktop/Guide.cs","tests/DesktopTest.cs"):
+                 "desktop/Main.xaml","desktop/Desktop.cs","desktop/Guide.cs","tests/DesktopTest.cs",
+                 "requirements-build.txt","tests/check_packages.py"):
         files[name] = ROOT/name
     refs = ROOT/"build/compact.json.gz"
     if refs.exists():

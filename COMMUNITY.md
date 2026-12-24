@@ -1,4 +1,4 @@
-# DirtyUpdateAnalyzer 1.3.0
+# DirtyUpdateAnalyzer 1.3.1
 
 **Intended for Dirt Town mod updates only.** Compare builds, check your mods and decide what to retest. The Windows x64 app reads local files and leaves the game, saves and mods untouched. It runs without PowerShell, Python, a mod loader or administrator access.
 
@@ -122,6 +122,18 @@ Start with summary.json. Read changes.json by section using brief with --kind or
 
 **Keep reports local.** They can contain source paths, machine names, account IDs, log excerpts, game strings, configuration values, script text and session information. Distribute the analyzer ZIP separately. Never share raw dumps, saves, snapshots or an unreviewed report.
 
+## Verify a GitHub Actions build
+
+Download the **DirtyUpdateAnalyzer** artifact from a successful [Build and attest run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml). Extract the outer download first. The attestation covers the three inner ZIPs, their checksum files and both Windows executables. You can also verify those same files when downloaded individually from a release built by this workflow.
+
+With [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) installed and authenticated, run this command from the folder containing the Windows ZIP.
+
+~~~powershell
+gh attestation verify .\DirtTownUpdateAnalyzer-1.3.1-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --deny-self-hosted-runners
+~~~
+
+To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate. The original 1.3.0 files were built locally and have no GitHub build attestation.
+
 ## Build from the source ZIP
 
 The source ZIP includes the two reviewed HTML examples. To replace them for a future release, run `python make_examples.py <older-scan-folder> <newer-scan-folder>` with consecutive full, explicit game-only comparisons. Review the generated HTML for private data, update the two filenames in `EXAMPLES` in `build_community.py` and revise the examples above. Keep the original scan directories outside the package.
@@ -129,14 +141,13 @@ The source ZIP includes the two reviewed HTML examples. To replace them for a fu
 On 64-bit Windows use .NET Framework 4.8 with its C# compiler and WPF assemblies, Python 3.12, iced-x86 1.22.0 and PyInstaller 6.22.3. From the extracted source directory run these commands.
 
 ~~~powershell
-python -m pip install iced-x86==1.22.0 pyinstaller==6.22.3
+python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt
 python -m unittest discover -s tests
 python build_community.py
-python -c "import build_community as b; b.desktop(b.ROOT,b.ROOT/'build/community/portable',True)"
-.\build\community\portable\DesktopTest.exe
+python -B tests/check_packages.py
 ~~~
 
-The desktop test renders the app off screen. Supply three additional arguments for an integration run using a current game folder, a previous game folder and a mod that carries the old dirtbike `air_lean_back_dps2` default across builds 27601761 and 27634278.
+The package check verifies ZIP contents and checksums, reruns the source tests, checks the scanner version and renders the desktop app off screen. No game installation is required. The optional gameplay data comparison in `tests/DesktopTest.cs` takes three paths when you compile that test separately. Supply a current game folder, a previous game folder and a mod that carries the old dirtbike `air_lean_back_dps2` default across builds 27601761 and 27634278.
 
 Builds are unsigned by default. To sign both executables before packaging, use the Windows SDK [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) and a code-signing certificate in the current user's Personal store. Set `$thumbprint` and `$timestampUrl` to your certificate thumbprint and RFC 3161 service URL. Add `--signtool` with the full tool path if needed.
 

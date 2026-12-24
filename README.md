@@ -8,6 +8,8 @@ The [MIT License](LICENSE) permits reuse of DirtyUpdateAnalyzer in other project
 
 **Version 1.3.0 is unsigned.** The [release page](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.0) includes a SHA-256 checksum for each ZIP.
 
+For a build with GitHub provenance, open [Build and attest](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), select a successful run on `main` or a version tag, then download **DirtyUpdateAnalyzer**. [Verify the downloaded ZIPs or executables](COMMUNITY.md#verify-a-github-actions-build) with GitHub CLI. The original 1.3.0 release was built locally. GitHub build attestations are separate from Windows code signing.
+
 The analyzer reads local files and writes a separate report. It leaves the game, mods and saves untouched. It does not launch the game, load plugins, patch the executable or apply fixes. You make the edit and verify it in game.
 
 [Quick start](#quick-start) · [Presets](#choose-a-scan-preset) · [Check a mod](#check-a-mod) · [Read the report](#read-the-report) · [Native mods](#native-mods) · [Release checklist](#before-you-release-your-mod)

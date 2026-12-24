@@ -1,0 +1,85 @@
+name: Build and attest
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and test Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install verified wheels
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt
+      - name: Run scanner tests
+        run: python -B -m unittest discover -s tests
+      - name: Package community edition
+        run: python -B build_community.py
+      - name: Check archives and run desktop and scanner smoke tests
+        run: python -B tests/check_packages.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DirtyUpdateAnalyzer
+          path: |
+            build/community/*.zip
+            build/community/*.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  attest:
+    name: Attest tested packages and executables
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: DirtyUpdateAnalyzer
+          path: packages
+      - name: Check downloads and read the executables directly from the Windows ZIP
+        working-directory: packages
+        run: |
+          sha256sum --check --strict *.zip.sha256
+          for exe in DirtyUpdateAnalyzer.exe DirtTownUpdateAnalyzer.exe; do
+            unzip -p *-win64.zip "$exe" > "$exe"
+            test -s "$exe"
+          done
+      - name: Record GitHub build provenance
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            packages/*.zip
+            packages/*.zip.sha256
+            packages/*.exe
+      - name: Verify provenance for every download and executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          for file in packages/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --bundle "$BUNDLE" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/build.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          done
