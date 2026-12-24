@@ -4,9 +4,9 @@
 
 The [MIT License](LICENSE) permits reuse of DirtyUpdateAnalyzer in other projects. Dirt Town mod updates are the intended use. The DIGP reader retains [MasterKnack’s MIT notice](tools/inspector/LICENSE-MasterKnack.txt). See [third-party notices](THIRD_PARTY_NOTICES.txt) for the Windows runtime, decoder and other credits.
 
-[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.1/DirtTownUpdateAnalyzer-1.3.1-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.1/DirtTownUpdateAnalyzer-1.3.1-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
+[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.2/DirtTownUpdateAnalyzer-1.3.2-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.2/DirtTownUpdateAnalyzer-1.3.2-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
 
-**Version 1.3.1 was built by [GitHub Actions](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml).** The [release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.1) includes SHA-256 checksums. [Verify the build attestation](COMMUNITY.md#verify-a-github-actions-build) for each ZIP and both executables with GitHub CLI. The executables remain unsigned by Windows Authenticode.
+**Version 1.3.2 was built by [GitHub Actions](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml).** The [immutable release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.2) shows a SHA-256 digest beside each download. [Verify the build attestation](COMMUNITY.md#verify-a-github-actions-build) for each ZIP and both executables with GitHub CLI. The executables remain unsigned by Windows Authenticode.
 
 The analyzer reads local files and writes a separate report. It leaves the game, mods and saves untouched. It does not launch the game, load plugins, patch the executable or apply fixes. You make the edit and verify it in game.
 

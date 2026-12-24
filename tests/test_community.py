@@ -54,6 +54,7 @@ class CommunityTests(unittest.TestCase):
                 **{name:sample for name in build_community.EXAMPLES}}
         with redirect_stdout(io.StringIO()):
             build_community.package(self.root,inputs,{"LICENSE-MasterKnack.txt":files[reader]})
+        self.assertEqual(list(self.root.glob("*.sha256")),[])
         for kind in ("source","win64","reports"):
             with zipfile.ZipFile(next(self.root.glob(f"*-{kind}.zip"))) as archive:
                 self.assertEqual(archive.read("LICENSE"),notice)

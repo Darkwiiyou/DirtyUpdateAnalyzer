@@ -1,5 +1,4 @@
 """Exercise the packaged files in a temporary folder. No Dirt Town installation needed."""
-import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -30,9 +29,6 @@ def check():
         root = Path(folder)
         for kind, names in expected.items():
             path = output / f"{build.NAME}-{build.VERSION}-{kind}.zip"
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            if path.with_suffix(".zip.sha256").read_text().split() != [digest, path.name]:
-                raise ValueError(f"Checksum mismatch for {path.name}")
             with zipfile.ZipFile(path) as archive:
                 if sorted(archive.namelist()) != sorted(names) or archive.testzip():
                     raise ValueError(f"Unexpected or damaged files in {path.name}")

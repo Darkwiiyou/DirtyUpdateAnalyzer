@@ -3,7 +3,7 @@ DirtyUpdateAnalyzer | Third-party notices
 
 The MIT license in LICENSE covers original DirtyUpdateAnalyzer code and
 documentation. The following components keep their own terms. This inventory
-describes the GitHub Actions Windows 1.3.1 build. Recheck it when changing dependencies.
+describes the GitHub Actions Windows 1.3.2 build. Recheck it when changing dependencies.
 
 Source and Windows package
 --------------------------

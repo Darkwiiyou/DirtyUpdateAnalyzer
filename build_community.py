@@ -16,7 +16,7 @@ PUBLIC = ("community.py","update_scan.py","game_assets.py","game_image.py",
           "executable_map.py","instruction_alignment.py","reference_data.py","packreader.py","asset_graph.py",
           "captures.py","dump_scene.py","report.html","LICENSE-MasterKnack.txt")
 NAME = "DirtTownUpdateAnalyzer"
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 DESKTOP = "DirtyUpdateAnalyzer.exe"
 EXAMPLES = ("ExampleReports/staging4-27535554-to-27601761.html",
             "ExampleReports/staging4-27601761-to-27634278.html")
@@ -27,7 +27,6 @@ def make_zip(path,files):
         for name,file in sorted(files.items()):
             z.write(file,name)
     hashval = hashlib.sha256(path.read_bytes()).hexdigest()
-    path.with_suffix(".zip.sha256").write_text(f"{hashval}  {path.name}\n")
     print(path,hashval)
 
 

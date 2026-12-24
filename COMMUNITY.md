@@ -1,4 +1,4 @@
-# DirtyUpdateAnalyzer 1.3.1
+# DirtyUpdateAnalyzer 1.3.2
 
 **Intended for Dirt Town mod updates only.** Compare builds, check your mods and decide what to retest. The Windows x64 app reads local files and leaves the game, saves and mods untouched. It runs without PowerShell, Python, a mod loader or administrator access.
 
@@ -124,12 +124,12 @@ Start with summary.json. Read changes.json by section using brief with --kind or
 
 ## Verify a GitHub Actions build
 
-Download the Windows ZIP from the [1.3.1 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.1). The attestation covers all three ZIPs, their checksum files and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
+Download the Windows ZIP from the [1.3.2 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.2). GitHub displays a SHA-256 digest for each download. The immutable release locks the tag and assets at publication. The build attestation covers all three ZIPs and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
 
 With [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) installed and authenticated, run this command from the folder containing the Windows ZIP.
 
 ~~~powershell
-gh attestation verify .\DirtTownUpdateAnalyzer-1.3.1-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.3.1 --deny-self-hosted-runners
+gh attestation verify .\DirtTownUpdateAnalyzer-1.3.2-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.3.2 --deny-self-hosted-runners
 ~~~
 
 To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. For a development build from main, change the source ref to `refs/heads/main`. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate.
@@ -147,7 +147,7 @@ python build_community.py
 python -B tests/check_packages.py
 ~~~
 
-The package check verifies ZIP contents and checksums, reruns the source tests, checks the scanner version and renders the desktop app off screen. No game installation is required. The optional gameplay data comparison in `tests/DesktopTest.cs` takes three paths when you compile that test separately. Supply a current game folder, a previous game folder and a mod that carries the old dirtbike `air_lean_back_dps2` default across builds 27601761 and 27634278.
+The package check verifies ZIP contents and archive integrity, reruns the source tests, checks the scanner version and renders the desktop app off screen. No game installation is required. The optional gameplay data comparison in `tests/DesktopTest.cs` takes three paths when you compile that test separately. Supply a current game folder, a previous game folder and a mod that carries the old dirtbike `air_lean_back_dps2` default across builds 27601761 and 27634278.
 
 Builds are unsigned by default. To sign both executables before packaging, use the Windows SDK [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) and a code-signing certificate in the current user's Personal store. Set `$thumbprint` and `$timestampUrl` to your certificate thumbprint and RFC 3161 service URL. Add `--signtool` with the full tool path if needed.
 

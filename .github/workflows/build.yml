@@ -13,6 +13,8 @@ jobs:
     name: Build and test Windows x64
     runs-on: windows-2022
     timeout-minutes: 20
+    outputs:
+      digests: ${{ steps.hashes.outputs.digests }}
     permissions:
       contents: read
     steps:
@@ -32,12 +34,16 @@ jobs:
         run: python -B build_community.py
       - name: Check archives and run desktop and scanner smoke tests
         run: python -B tests/check_packages.py
+      - name: Record tested ZIP digests for the attestation job
+        id: hashes
+        shell: bash
+        working-directory: build/community
+        run: |
+          echo "digests=$(sha256sum --binary *.zip | sha256sum --binary)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DirtyUpdateAnalyzer
-          path: |
-            build/community/*.zip
-            build/community/*.zip.sha256
+          path: build/community/*.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -58,8 +64,10 @@ jobs:
           path: packages
       - name: Check downloads and read the executables directly from the Windows ZIP
         working-directory: packages
+        env:
+          TESTED_DIGESTS: ${{ needs.build.outputs.digests }}
         run: |
-          sha256sum --check --strict *.zip.sha256
+          test "$(sha256sum --binary *.zip | sha256sum --binary)" = "$TESTED_DIGESTS"
           for exe in DirtyUpdateAnalyzer.exe DirtTownUpdateAnalyzer.exe; do
             unzip -p *-win64.zip "$exe" > "$exe"
             test -s "$exe"
@@ -71,7 +79,6 @@ jobs:
           create-storage-record: false
           subject-path: |
             packages/*.zip
-            packages/*.zip.sha256
             packages/*.exe
       - name: Verify provenance for every download and executable
         env:
