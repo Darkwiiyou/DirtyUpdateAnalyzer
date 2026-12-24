@@ -3,7 +3,7 @@ DirtyUpdateAnalyzer | Third-party notices
 
 The MIT license in LICENSE covers original DirtyUpdateAnalyzer code and
 documentation. The following components keep their own terms. This inventory
-describes the Windows 1.3.0 build. Recheck it when changing dependencies.
+describes the GitHub Actions Windows 1.3.1 build. Recheck it when changing dependencies.
 
 Source and Windows package
 --------------------------
@@ -15,14 +15,14 @@ Windows runtime
 ---------------
 * iced-x86 1.22.0 supplies the instruction decoder and its Python bindings.
   https://github.com/icedland/iced
-* CPython 3.12.9 supplies the interpreter and standard library.
+* CPython 3.12.10 supplies the interpreter and standard library.
   https://docs.python.org/3.12/license.html
 * OpenSSL provides TLS and hashing through libssl and libcrypto.
   OpenSSL 3 uses Apache License 2.0. https://openssl-library.org/
 * The compression libraries are Julian Seward's libbzip2 1.0.8, zlib
-  1.2.13 and liblzma from XZ Utils 5.4.6. The XZ Utils 5.4.6 COPYING file
+  1.3.1 and liblzma from XZ Utils 5.2.5. The XZ Utils 5.2.5 COPYING file
   identifies its liblzma library as public domain.
-  https://github.com/tukaani-project/xz/blob/v5.4.6/COPYING
+  https://github.com/tukaani-project/xz/blob/v5.2.5/COPYING
 * The Unicode data notice and supplemental CPython notices follow below.
 * PyInstaller 6.22.3 supplies the bootloader and runtime helpers. See its
   bootloader exception and runtime hook terms below.
@@ -649,9 +649,9 @@ zlib
 ====
 
 zlib.h -- interface of the 'zlib' general purpose compression library
-  version 1.2.13, October 13th, 2022
+  version 1.3.1, January 22nd, 2024
 
-  Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler
+  Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
 
   This software is provided 'as-is', without any express or implied
   warranty.  In no event will the authors be held liable for any damages

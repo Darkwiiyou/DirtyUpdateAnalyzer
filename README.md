@@ -4,11 +4,9 @@
 
 The [MIT License](LICENSE) permits reuse of DirtyUpdateAnalyzer in other projects. Dirt Town mod updates are the intended use. The DIGP reader retains [MasterKnack’s MIT notice](tools/inspector/LICENSE-MasterKnack.txt). See [third-party notices](THIRD_PARTY_NOTICES.txt) for the Windows runtime, decoder and other credits.
 
-[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.0/DirtTownUpdateAnalyzer-1.3.0-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.0/DirtTownUpdateAnalyzer-1.3.0-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
+[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.1/DirtTownUpdateAnalyzer-1.3.1-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.1/DirtTownUpdateAnalyzer-1.3.1-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
 
-**Version 1.3.0 is unsigned.** The [release page](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.0) includes a SHA-256 checksum for each ZIP.
-
-For a build with GitHub provenance, open [Build and attest](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), select a successful run on `main` or a version tag, then download **DirtyUpdateAnalyzer**. [Verify the downloaded ZIPs or executables](COMMUNITY.md#verify-a-github-actions-build) with GitHub CLI. The original 1.3.0 release was built locally. GitHub build attestations are separate from Windows code signing.
+**Version 1.3.1 was built by [GitHub Actions](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml).** The [release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.1) includes SHA-256 checksums. [Verify the build attestation](COMMUNITY.md#verify-a-github-actions-build) for each ZIP and both executables with GitHub CLI. The executables remain unsigned by Windows Authenticode.
 
 The analyzer reads local files and writes a separate report. It leaves the game, mods and saves untouched. It does not launch the game, load plugins, patch the executable or apply fixes. You make the edit and verify it in game.
 

@@ -124,15 +124,15 @@ Start with summary.json. Read changes.json by section using brief with --kind or
 
 ## Verify a GitHub Actions build
 
-Download the **DirtyUpdateAnalyzer** artifact from a successful [Build and attest run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml). Extract the outer download first. The attestation covers the three inner ZIPs, their checksum files and both Windows executables. You can also verify those same files when downloaded individually from a release built by this workflow.
+Download the Windows ZIP from the [1.3.1 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.1). The attestation covers all three ZIPs, their checksum files and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
 
 With [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) installed and authenticated, run this command from the folder containing the Windows ZIP.
 
 ~~~powershell
-gh attestation verify .\DirtTownUpdateAnalyzer-1.3.1-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --deny-self-hosted-runners
+gh attestation verify .\DirtTownUpdateAnalyzer-1.3.1-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.3.1 --deny-self-hosted-runners
 ~~~
 
-To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate. The original 1.3.0 files were built locally and have no GitHub build attestation.
+To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. For a development build from main, change the source ref to `refs/heads/main`. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate.
 
 ## Build from the source ZIP
 
