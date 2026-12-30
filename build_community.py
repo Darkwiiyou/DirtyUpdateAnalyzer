@@ -17,7 +17,7 @@ PUBLIC = ("community.py","update_scan.py","game_assets.py","game_image.py",
           "executable_map.py","instruction_alignment.py","reference_data.py","packreader.py","asset_graph.py",
           "captures.py","dump_scene.py","report.html","LICENSE-MasterKnack.txt")
 NAME = "DirtTownUpdateAnalyzer"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 DESKTOP = "DirtyUpdateAnalyzer.exe"
 SCHEMAS = tuple("schemas/"+name+".schema.json" for name in
                 "project catalog report tasks page truth watch progress error scan".split())

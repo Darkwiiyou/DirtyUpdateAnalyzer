@@ -138,6 +138,15 @@ class Workflow(unittest.TestCase):
         hits=list(project_inputs.references([source],terms,[]))
         self.assertEqual([(r["match"],r["role"]) for r in hits],[("build selector","comment"),("loader API","code")])
 
+    def test_equivalent_source_roots(self):
+        source=self.exercise/"project/src"
+        # Exercise an alternate spelling even when Windows short names are disabled.
+        alias=source/".."/"src"
+        reader=(source/"reader.lua").resolve()
+        self.assertEqual(list(project_inputs.files([alias])),[reader])
+        self.assertEqual(list(project_inputs.files([source,alias])),[reader])
+        self.assertEqual(project_inputs.fingerprints([alias]),project_inputs.fingerprints([source]))
+
     def test_build_pins_and_log_conflict(self):
         pins,releases=builds.catalog(ROOT/"tools/inspector")
         ident=dict(next(iter(pins.values())),steam={"build":"1"})

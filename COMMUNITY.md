@@ -1,4 +1,4 @@
-# DirtyUpdateAnalyzer 1.4.0
+# DirtyUpdateAnalyzer 1.4.1
 
 For the game-free practice scan, bounded JSON pages, project manifests, loader checks and resumable tasks, see [the guided workflow](WORKFLOW.md). Run `DirtTownUpdateAnalyzer.exe practice --out Trial` to begin. Local builds are unsigned unless explicitly signed.
 
@@ -126,12 +126,12 @@ Start with `status --index REPORT`. Check `coverage` for comparison scope and re
 
 ## Verify a GitHub Actions build
 
-Download the Windows ZIP from the [1.4.0 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.4.0). GitHub displays a SHA-256 digest for each download. The immutable release locks the tag and assets at publication. The build attestation covers all three ZIPs and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
+Download the Windows ZIP from the [1.4.1 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.4.1). GitHub displays a SHA-256 digest for each download. The immutable release locks the tag and assets at publication. The build attestation covers all three ZIPs and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
 
 With [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) installed and authenticated, run this command from the folder containing the Windows ZIP.
 
 ~~~powershell
-gh attestation verify .\DirtTownUpdateAnalyzer-1.4.0-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.4.0 --deny-self-hosted-runners
+gh attestation verify .\DirtTownUpdateAnalyzer-1.4.1-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.4.1 --deny-self-hosted-runners
 ~~~
 
 To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. For a development build from main, change the source ref to `refs/heads/main`. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate.

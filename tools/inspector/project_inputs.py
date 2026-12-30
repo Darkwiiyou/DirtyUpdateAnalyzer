@@ -81,7 +81,8 @@ def split_inputs(roots,sources):
 
 def files(roots):
     seen=set()
-    for root in roots:
+    # Resolve both sides of the containment check, including Windows 8.3 aliases.
+    for root in dict.fromkeys(p.resolve() for p in roots):
         for path in sorted(root.rglob("*")):
             if (path.suffix.lower() not in SOURCE or path.name=="update-project.json" or
                     any(k.lower() in EXCLUDE for k in path.relative_to(root).parts) or
