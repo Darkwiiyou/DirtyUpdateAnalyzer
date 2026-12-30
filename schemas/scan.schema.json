@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DirtyUpdateAnalyzer scan 1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "dirttown.scan/1"
+    },
+    "report": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema",
+    "report"
+  ],
+  "additionalProperties": false
+}

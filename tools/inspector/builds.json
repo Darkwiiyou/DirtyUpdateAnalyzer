@@ -1,0 +1,123 @@
+{
+  "schema": "dirttown.catalog/1",
+  "builds": [
+    {
+      "build": "27535554",
+      "branch": "public",
+      "revision": "8bc760ee0dcf",
+      "sha256": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
+      "pack_sha256": "3827dc4bd9906fdae0b8ac4317e82b9d4ef337016a0ad54e84db0d22aead9cb4"
+    },
+    {
+      "build": "27601761",
+      "branch": "staging4",
+      "revision": "c0b48cb517ec",
+      "sha256": "6161434fdf27273dc8df018da12a4fa0ee2c0e48658223e863aa693cc386d0c6",
+      "pack_sha256": "4e3f0d8235b2edabff4428042efad3ddb6e0b2b81a841d96b35f87382fa3458c"
+    },
+    {
+      "build": "27634278",
+      "branch": "staging4",
+      "revision": "778e4f870e24",
+      "sha256": "d89a27086e3216095316de691b247a2f03c538ccd04f6ec7aaa48a646bdb8876",
+      "pack_sha256": "cac0a4744a4045a0402d373859f042172f236f2f49f826000e4d6b6bb28b6782"
+    },
+    {
+      "build": "27678834",
+      "branch": "staging5",
+      "revision": "b9b1e6c63227",
+      "sha256": "d5d5657287bd2b4af0d50043383cdae79b471dfb2a3b7a1c868b30ab93712ae8",
+      "pack_sha256": "f8f09d17848088878f125da20a7a52fbab344e3ad11a5258fa9a542f7ab6e13d"
+    },
+    {
+      "build": "27700264",
+      "branch": "staging5",
+      "revision": "d92831bb5c11",
+      "sha256": "e657244cd510d797dbb0f9dce853051fdbb509ecb1f228be1060a4d8a7b14dcc",
+      "pack_sha256": "c6ff13ca1d48ce50d30b71afb6c901f40a5a18f630bbd5f2052f2ecd213d3828"
+    }
+  ],
+  "loaders": {
+    "4.1.3": {
+      "dll_sha256": "8644110b2c2bf70017ff7fbdc14aa35725b72333f4fe1a57089bb5d1ddf0a838",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.3",
+      "builds": [
+        "27535554",
+        "27601761",
+        "27634278"
+      ],
+      "changes": [
+        "world.money",
+        "world.weather",
+        "world.jobs"
+      ]
+    },
+    "4.1.4": {
+      "dll_sha256": "654b66434c0940d0836647f8587c039e4a313e0e0385ac08ba9a03b46e0df013",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.4",
+      "builds": [],
+      "inherits": "4.1.3",
+      "changes": [
+        "station delivery"
+      ]
+    },
+    "4.1.5": {
+      "dll_sha256": "01bcfcfb88d78cc31d1475c15a22cd53eb5e81f54529a2a7084ea00ee38c3566",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.5",
+      "builds": [
+        "27678834"
+      ],
+      "inherits": "4.1.4",
+      "changes": [
+        "PlayerPos"
+      ]
+    },
+    "4.1.6": {
+      "dll_sha256": "98334f748ca38a4102edb6007fe7d9fcf5e5fb186d70a57c5dd101ed1e802ed9",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.6",
+      "builds": [],
+      "inherits": "4.1.5",
+      "changes": [
+        "world.move"
+      ]
+    },
+    "4.1.7": {
+      "dll_sha256": "90115d0d75cc6f46056d542453b0d03fa08b2d05c9fc9c0cb5353668b6a1c473",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.7",
+      "builds": [
+        "27700264"
+      ],
+      "inherits": "4.1.6",
+      "changes": [
+        "mouse capture",
+        "station clearance"
+      ]
+    },
+    "4.1.8": {
+      "tests": {
+        "startup": "Reported on 15 builds",
+        "loaded_site": "Not tested by the release authors for this release",
+        "multiplayer": "Unknown"
+      },
+      "dll_sha256": "f457b26010b018e78f28adaec5754358dc835cce8b1fc2ae4be694bd25ea9303",
+      "sdk": "5",
+      "source": "https://github.com/veilednet/DirtTownModLoader/releases/tag/v4.1.8",
+      "builds": [],
+      "inherits": "4.1.7",
+      "changes": [
+        "HookCall",
+        "camera",
+        "cab_screen",
+        "loader.stats",
+        "terrain.water",
+        "terrain.add_water",
+        "terrain.remove_water"
+      ]
+    }
+  }
+}

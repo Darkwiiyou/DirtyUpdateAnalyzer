@@ -3,7 +3,7 @@ DirtyUpdateAnalyzer | Third-party notices
 
 The MIT license in LICENSE covers original DirtyUpdateAnalyzer code and
 documentation. The following components keep their own terms. This inventory
-describes the GitHub Actions Windows 1.3.2 build. Recheck it when changing dependencies.
+describes the GitHub Actions Windows 1.4.0 build. Recheck it when changing dependencies.
 
 Source and Windows package
 --------------------------
@@ -17,6 +17,8 @@ Windows runtime
   https://github.com/icedland/iced
 * CPython 3.12.10 supplies the interpreter and standard library.
   https://docs.python.org/3.12/license.html
+* SQLite supplies the local report index through Python's sqlite3 module.
+  https://sqlite.org/
 * OpenSSL provides TLS and hashing through libssl and libcrypto.
   OpenSSL 3 uses Apache License 2.0. https://openssl-library.org/
 * The compression libraries are Julian Seward's libbzip2 1.0.8, zlib

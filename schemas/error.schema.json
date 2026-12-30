@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DirtyUpdateAnalyzer error 1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "dirttown.error/1"
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema",
+    "error",
+    "message"
+  ],
+  "additionalProperties": false
+}

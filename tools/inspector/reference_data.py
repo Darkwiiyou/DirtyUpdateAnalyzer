@@ -57,7 +57,7 @@ def compare_reference(ref,current,graph,mods):
                 changes["fields"].append(dict(asset=name,path=path,change=status,old_sha256=x,new=(value if not isinstance(value,list) else dict(length=len(value),sha256=y)) if y else None))
         changes["shaders"] = [dict(file=k,change=s,old=x,new=y) for k,s,x,y in delta(ref["shaders"],pack["shaders"])]
         changes["impact"] = list(impact(graph,rows))
-        changes["source"] = list(game_assets.source_hits(mods,rows))
+        changes["source"] = []
     if image:
         old = {k:dict(sha256=x,shape=y) for k,(x,y) in ref["routines"].items()}
         new = image["functions"]

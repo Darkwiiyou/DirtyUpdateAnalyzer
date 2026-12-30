@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DirtyUpdateAnalyzer page 1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "dirttown.page/1"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "next_offset": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema",
+    "rows",
+    "next_offset"
+  ],
+  "additionalProperties": false
+}

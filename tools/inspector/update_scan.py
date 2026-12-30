@@ -7,6 +7,7 @@ import re
 import struct
 
 import captures
+import build_evidence
 from dump_scene import read_dump
 import executable_map as binary
 import game_assets as assets
@@ -86,12 +87,16 @@ def prior(path,fast=False):
     return data
 
 
-def history(out,ident):
+def history(out,ident,same_branch=False,builds=None):
     """Prefer the most recent complete, different input pair. Never promote mod data."""
     for file in sorted(out.glob("scan-*/summary.json"),reverse=True):
         try:
             item = load(file)
             other = item["target"]
+            if same_branch:
+                build_evidence.apply_identity(other,builds or {},[])
+                if not ident.get("branch") or ident["branch"]!=other.get("branch"):
+                    continue
             if item["complete"] and all(other.get(k) for k in ("sha256","pack_sha256")) and (
                     any(ident.get(k)!=other.get(k) for k in ("sha256","pack_sha256"))):
                 if (file.parent/SNAPSHOT).is_file():
@@ -119,15 +124,15 @@ def evidence(args,game,ident,warnings):
                 text = stream.read(16<<20)
                 if stream.read(1):
                     warnings.append(path.name+" log truncated at 16M characters")
-            revs = set(re.findall(r"Dirt Town [\d.]+ [(]?([a-f0-9]{12})\b",text))
+            info=build_evidence.log_identity(text,ident)
             runs = sorted({m["tick"] for m in live["captures"] if m.get("run") and m["tick"] is not None
                            and m["run"] in (text[:32768]+"\n"+path.name)})
-            status = "unknown"
-            if ident["revision"] and revs:
-                status = "same revision" if revs=={ident["revision"]} else "mismatch"
+            status=info["revision"]
+            if status=="mismatch":
+                warnings.append(f"{path.name}: log identity conflicts with the target.")
             events = [dict(line=n,text=s[:512]) for n,s in enumerate(text.splitlines(),1)
                       if re.search(r"\b(error|failed|fatal|warning|crash|loaded|missing|saving|saved|unsupported|mismatch)\b",s,re.I)]
-            logs.append(dict(file=path.name,sha256=digest(path),revision=status,
+            logs.append(dict(file=path.name,sha256=digest(path),**info,
                              matching_run_ticks=runs if status!="mismatch" else [],events=events))
         except OSError as exc:
             warnings.append(str(exc))
@@ -187,7 +192,7 @@ def compare(base,current,mods):
         changes["impact"] = [dict(side=side,**r) for side,g in (("previous",assets.graph(old,mods)),("current",graph))
                              for r in assets.impact(g,changes["assets"])]
         changes["overrides"] = list(assets.override_review(old,pack,graph,changes["assets"]))
-        changes["source"] = list(assets.source_hits(mods,changes["assets"]))
+        changes["source"] = []
     if base and base["image"] and current["image"]:
         changes.update(native_changes(base["image"],current["image"]))
     return changes,graph

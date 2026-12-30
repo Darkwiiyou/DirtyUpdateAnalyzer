@@ -23,6 +23,7 @@ set('build',s.baseline?label(s.baseline)+'  →  '+label(s.target):'Inventory ·
 set('stats',[s.assets+' assets',s.routines.toLocaleString()+' function ranges',s.mods+' mod folders',s.conflicts+' conflicts',s.captures+' matching marks'].join('   /   '));
 let note=s.comparison==='bundled hashes'?'First comparison uses bundled hashes. Supply a previous game or saved scan for old values, translation changes and instruction context.':s.baseline?'Baseline from '+s.comparison+'.':'Inventory only. Keep this scan for the next update.';
 if(s.counts.assets!==undefined)note=s.counts.assets+' changed, added or removed assets · '+s.counts.fields+' configuration differences. '+note;
+if(s.coverage)note+=' '+s.sections.tasks+' review tasks. Verification is separate from scanning. Use the CLI for live progress.';
 set('note',note);
 if(s.warnings.length){el('alerts').hidden=false;set('alertTitle',s.warnings.length+' input warnings');set('issues',s.warnings.join('\n'))}
 let offset=0,section,filtered=[],buttons={},timer;

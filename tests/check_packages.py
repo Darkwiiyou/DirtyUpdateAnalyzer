@@ -1,5 +1,6 @@
 """Exercise the packaged files in a temporary folder. No Dirt Town installation needed."""
 import os
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -21,7 +22,7 @@ def check():
     expected = {
         "source": set(build.inputs()),
         "reports": common,
-        "win64": common | {build.DESKTOP, build.NAME + ".exe", "Scan.cmd", "README.md",
+        "win64": common | {build.DESKTOP, build.NAME + ".exe", "Scan.cmd", "README.md", *build.GUIDES, "builds.json",
                            "THIRD_PARTY_NOTICES.txt", "LICENSE-iced-x86.txt",
                            "LICENSE-Python.txt", "LICENSE-MasterKnack.txt"},
     }
@@ -44,6 +45,21 @@ def check():
         version = subprocess.check_output([scanner, "--version"], cwd=root, text=True).strip()
         if version != build.VERSION:
             raise ValueError(f"Unexpected scanner version {version}")
+        def invoke(*args):
+            data=subprocess.check_output([scanner,*args],cwd=root,timeout=60)
+            if len(data)>8192:
+                raise ValueError("CLI page exceeded its budget")
+            return json.loads(data)
+        example=invoke("practice","--out",root/"trial")
+        report=invoke(*example["command"])["report"]
+        result=invoke("brief","--index",report,"--kind","overrides")
+        if result["rows"][0]["review"]!="Carries previous default":
+            raise ValueError("Lost the stale setting")
+        task=invoke("next","--index",report)["rows"][0]["task"]
+        invoke("verify","--index",report,"--task",task["id"],"--outcome","deferred","--note","Exercise")
+        if invoke("next","--index",report)["rows"][0]["task"]["id"]==task["id"]:
+            raise ValueError("Decision did not persist")
+        print("PASS packaged project, override, query budget and resume")
         if (windows / build.DESKTOP).read_bytes() != (output / "portable" / build.DESKTOP).read_bytes():
             raise ValueError("Packaged desktop executable differs from the build")
         test = build.desktop(source, windows, test=True)

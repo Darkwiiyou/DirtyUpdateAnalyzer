@@ -1,12 +1,14 @@
 # DirtyUpdateAnalyzer
 
+**Version 1.4.0** adds a [guided workflow](WORKFLOW.md) for mod and loader authors. Try `DirtTownUpdateAnalyzer.exe practice --out Trial` without a game. Use `update --project`, then `status`, `next`, `explain` and `verify` for a real project. See [agent instructions](AGENTS.md) and [JSON schemas](schemas).
+
 > **Intended for Dirt Town mod updates only.** DirtyUpdateAnalyzer helps mod authors find what changed in a game patch, trace those changes to an existing mod, and decide what to update and retest.
 
 The [MIT License](LICENSE) permits reuse of DirtyUpdateAnalyzer in other projects. Dirt Town mod updates are the intended use. The DIGP reader retains [MasterKnack’s MIT notice](tools/inspector/LICENSE-MasterKnack.txt). See [third-party notices](THIRD_PARTY_NOTICES.txt) for the Windows runtime, decoder and other credits.
 
-[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.2/DirtTownUpdateAnalyzer-1.3.2-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.3.2/DirtTownUpdateAnalyzer-1.3.2-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
+[Download Windows x64](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.4.0/DirtTownUpdateAnalyzer-1.4.0-win64.zip) · [Reports only](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/download/v1.4.0/DirtTownUpdateAnalyzer-1.4.0-reports.zip) · [Build from source](COMMUNITY.md#build-from-the-source-zip)
 
-**Version 1.3.2 was built by [GitHub Actions](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml).** The [immutable release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.2) shows a SHA-256 digest beside each download. [Verify the build attestation](COMMUNITY.md#verify-a-github-actions-build) for each ZIP and both executables with GitHub CLI. The executables remain unsigned by Windows Authenticode.
+**Version 1.4.0 was built by [GitHub Actions](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml).** The [immutable release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.4.0) shows a SHA-256 digest beside each download. [Verify the build attestation](COMMUNITY.md#verify-a-github-actions-build) for each ZIP and both executables with GitHub CLI. The executables remain unsigned by Windows Authenticode.
 
 The analyzer reads local files and writes a separate report. It leaves the game, mods and saves untouched. It does not launch the game, load plugins, patch the executable or apply fixes. You make the edit and verify it in game.
 
@@ -47,7 +49,7 @@ A *baseline* is the older build you're comparing against. For a full scan, the a
 | You have no suitable scan | The closest lower-numbered bundled reference, when available. These hashes can flag changes but lack old values and instruction context. |
 | No baseline is available | An inventory of the current build. Keep it for the next patch. |
 
-Automatic selection can cross Steam branches. If you switch between public and staging, check the build numbers before acting on a difference. For a repeatable comparison, choose the last working build explicitly.
+Automatic selection can cross Steam branches. If you switch between public and staging, check the build numbers before acting on a difference. For a repeatable comparison, choose the last working build explicitly. On the command line, use `--accepted` to name it and `--same-branch` to require a matching Steam branch.
 
 ## Choose a scan preset
 
@@ -171,7 +173,7 @@ Verify what the surrounding code reads, who owns the field, and whether its type
 - **Slow scan?** Full comparisons can take several minutes and more than 1 GB of memory. Let Steam finish updating first. Use `--out` to put reports in a writable folder outside your game, mods, saves and baseline.
 - **Checking a loader.** The analyzer fingerprints the installed `version.dll` when present. Scans work offline by default. The optional `--check-loader` flag requests public release metadata for [Dirt Town Mod Loader](https://github.com/veilednet/DirtTownModLoader/releases) from GitHub. It does not upload your files. A version match does not establish that a plugin works with the new game build.
 - **Matching a session.** Add `--capture` for a Ctrl+F8 mark ZIP, `--log` for a text log or `--dump` for an existing Windows minidump. These are optional. Detailed dump support depends on the game build.
-- **Using scripts or assistants.** Read `summary.json` first. Check `comparison`, `complete` and `warnings`. Use `brief` for small slices of `changes.json`, passing each returned `next_offset` to `--offset` until it is `null`. Use `search` for definitions and references in `index.json`. Run `& $a update --help` for all scan options.
+- **Using scripts or assistants.** Start with `status --index REPORT` and check `coverage` and `warnings`. The `complete` flag describes the full inventory only. Use `brief` for small slices of `changes.json`, passing each returned `next_offset` to `--offset` until it is `null`. Use `search` for definitions and references in `index.json`. Run `& $a update --help` for all scan options.
 
 ## Before you release your mod
 

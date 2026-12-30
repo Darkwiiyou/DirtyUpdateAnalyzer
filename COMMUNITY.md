@@ -1,4 +1,6 @@
-# DirtyUpdateAnalyzer 1.3.2
+# DirtyUpdateAnalyzer 1.4.0
+
+For the game-free practice scan, bounded JSON pages, project manifests, loader checks and resumable tasks, see [the guided workflow](WORKFLOW.md). Run `DirtTownUpdateAnalyzer.exe practice --out Trial` to begin. Local builds are unsigned unless explicitly signed.
 
 **Intended for Dirt Town mod updates only.** Compare builds, check your mods and decide what to retest. The Windows x64 app reads local files and leaves the game, saves and mods untouched. It runs without PowerShell, Python, a mod loader or administrator access.
 
@@ -27,7 +29,7 @@ Each run saves a new `Reports\scan-…` folder beside the executables. Use **Rep
 
 Open **Reports** to search changes, references, config values or a target routine RVA. Select **Use as baseline** to compare against a saved scan. **Earlier reports** reads version 1.1 scans from `%LOCALAPPDATA%\DirtTownUpdateAnalyzer\Reports` in place. If you move the app, keep the Reports folder with it.
 
-For a first comparison this distribution includes hash references derived from builds 27601761 and 27634278. The closest lower numbered reference is selected when available. This can cross branches. Hash references identify changed assets, gameplay field paths by position, new values, shader changes and unique function hashes. They omit previous values, translation text, mesh detail, script diffs and instruction context. An unknown build without Steam metadata needs --build-id or an explicit baseline. With no reference you still get an inventory.
+For a first comparison this distribution includes hash references for staging4 builds 27601761 and 27634278 and staging5 builds 27678834 and 27700264. The closest lower numbered reference is selected when available. Automatic selection can cross branches. Use `--same-branch` on the command line to require a known branch match. Hash references identify changed assets, gameplay field paths by position, new values, shader changes and unique function hashes. They omit previous values, translation text, mesh detail, script diffs and instruction context. An unknown build without Steam metadata needs --build-id or an explicit baseline. With no reference you still get an inventory.
 
 ## Choose a scan preset
 
@@ -118,18 +120,18 @@ Watch results appear first in the report. A mismatched baseline hash stops the c
 
 ## For scripts and assistants
 
-Start with summary.json. Read changes.json by section using brief with --kind or --query. Use --offset with the returned next_offset until null. Search returns definitions and both directions of links. Index.json stores the graph. Evidence.json stores optional observations. Snapshot.json.gz is the reusable game inventory. Each scan gets a new directory. Failed inputs are listed in warnings. A successful process exit means the report was produced. Check comparison, counts and warnings before treating an empty section as unchanged.
+Start with `status --index REPORT`. Check `coverage` for comparison scope and requested inputs. Use `next` to review a task or `brief` with `--kind` or `--query` to inspect one section. Use --offset with the returned next_offset until null. Search returns definitions and both directions of links. Index.json stores the graph. Evidence.json stores optional observations. Snapshot.json.gz is the reusable game inventory. Each scan gets a new directory. Failed inputs are listed in warnings. A successful process exit means the report was produced. Check comparison, counts and warnings before treating an empty section as unchanged.
 
 **Keep reports local.** They can contain source paths, machine names, account IDs, log excerpts, game strings, configuration values, script text and session information. Distribute the analyzer ZIP separately. Never share raw dumps, saves, snapshots or an unreviewed report.
 
 ## Verify a GitHub Actions build
 
-Download the Windows ZIP from the [1.3.2 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.3.2). GitHub displays a SHA-256 digest for each download. The immutable release locks the tag and assets at publication. The build attestation covers all three ZIPs and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
+Download the Windows ZIP from the [1.4.0 release](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/releases/tag/v1.4.0). GitHub displays a SHA-256 digest for each download. The immutable release locks the tag and assets at publication. The build attestation covers all three ZIPs and both Windows executables. If you download the **DirtyUpdateAnalyzer** artifact from the [tag's workflow run](https://github.com/Darkwiiyou/DirtyUpdateAnalyzer/actions/workflows/build.yml), extract the outer download before verifying the individual files.
 
 With [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) installed and authenticated, run this command from the folder containing the Windows ZIP.
 
 ~~~powershell
-gh attestation verify .\DirtTownUpdateAnalyzer-1.3.2-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.3.2 --deny-self-hosted-runners
+gh attestation verify .\DirtTownUpdateAnalyzer-1.4.0-win64.zip --repo Darkwiiyou/DirtyUpdateAnalyzer --signer-workflow Darkwiiyou/DirtyUpdateAnalyzer/.github/workflows/build.yml --source-ref refs/tags/v1.4.0 --deny-self-hosted-runners
 ~~~
 
 To check an extracted executable, replace the ZIP path with its path. Add `--source-digest` followed by the full commit SHA from the run to require that exact source revision. For a development build from main, change the source ref to `refs/heads/main`. Verification ties the file to its GitHub build. Windows Authenticode signing remains separate.
@@ -141,7 +143,7 @@ The source ZIP includes the two reviewed HTML examples. To replace them for a fu
 On 64-bit Windows use .NET Framework 4.8 with its C# compiler and WPF assemblies, Python 3.12, iced-x86 1.22.0 and PyInstaller 6.22.3. From the extracted source directory run these commands.
 
 ~~~powershell
-python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt
+python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt -r requirements-test.txt
 python -m unittest discover -s tests
 python build_community.py
 python -B tests/check_packages.py

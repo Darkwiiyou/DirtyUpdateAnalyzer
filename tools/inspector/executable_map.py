@@ -7,6 +7,7 @@ import struct
 from iced_x86 import Decoder, FlowControl, OpKind, Register, Mnemonic, RegisterExt
 from game_image import pe_image
 import instruction_alignment as alignment
+from watch_evidence import Convention
 
 
 def sha(data):
@@ -101,8 +102,21 @@ def inspect(exe):
         labels = {}
         definitions = {}
         owners = bytearray()
+        convention = Convention()
+        array_ops = []
         decoder = Decoder(64,body,ip=start)
         for ins in decoder:
+            if len(codes)<48 and not convention.done:
+                convention.observe(ins)
+            if ins.memory_index!=Register.NONE and ins.memory_base!=Register.RSP:
+                array_ops.append((len(codes),"index scale",ins.memory_index_scale))
+            if ins.mnemonic in (Mnemonic.IMUL,Mnemonic.SHL,Mnemonic.SHR,Mnemonic.SAR) and ins.op_count>=2:
+                imm = decoder.get_constant_offsets(ins)
+                if imm.immediate_size:
+                    factor=ins.immediate(ins.op_count-1)
+                    if 0<factor<=65536:
+                        op={Mnemonic.IMUL:"multiply",Mnemonic.SHL:"shift left"}.get(ins.mnemonic,"shift right")
+                        array_ops.append((len(codes),op,factor))
             if ins.is_call_near or ins.is_jmp_short_or_near and not start <= ins.near_branch_target < end:
                 calls.add(hex(ins.near_branch_target))
             if ins.is_ip_rel_memory_operand:
@@ -148,9 +162,10 @@ def inspect(exe):
             # position within its window. Short functions get no such lead.
             left = min(max(0,n-3),max(0,len(codes)-7))
             context = bytes([n-left])+ops[left*2:left*2+14]
-            if len(context)==15:
+            if len(context)==15 or len(codes)<7:
                 witnesses.extend(struct.pack("<8sIcBI", hashlib.sha256(context).digest()[:8], at, kind.encode(), width, value))
         funcs[hex(start)] = dict(size=end-start,sha256=sha(body),shape=sha(ops),
+                                 abi=convention.result(),array_ops=array_ops,
                                  instructions=(ops+lengths).hex(),labels=labels,owners=owners.hex(),prefix=codes[:120],calls=sorted(calls),refs=sorted(refs),fields=witnesses.hex())
     return dict(sections=info, symbols=api, strings=strings, functions=funcs, warnings=warnings)
 
@@ -163,6 +178,33 @@ def shingles(row):
 def unique_keys(rows, key):
     freq = Counter(v[key] for v in rows.values())
     return {v[key]:k for k,v in rows.items() if freq[v[key]]==1}
+
+
+def caller_consensus(old,new,pairs):
+    """Compare both directions of the matched caller graph, including changed prologues."""
+    paired={a:r["target"] for a,r in pairs.items() if r.get("target") and not r.get("shared")}
+    taken=set(paired.values())
+    left,right=defaultdict(set),defaultdict(set)
+    for caller,target in paired.items():
+        for child in old[caller]["calls"]:
+            if child in old and child not in pairs:
+                left[child].add(target)
+        for child in new[target]["calls"]:
+            if child in new and child not in taken:
+                right[child].add(target)
+    proposals={}
+    for a,callers in left.items():
+        if len(callers)<8:
+            continue
+        options=Counter(dest for caller in callers for dest in set(new[caller]["calls"]) if dest in right)
+        compatible=[(b,n) for b,n in options.items() if n>=8 and n>=.8*max(len(callers),len(right[b]))
+                    and max(old[a]["size"],new[b]["size"])<=3*min(old[a]["size"],new[b]["size"])]
+        if len(compatible)==1:
+            b,n=compatible[0]
+            proposals[a]=dict(target=b,method="reciprocal caller lead",shared_callers=n,
+                              previous_caller_count=len(callers),current_caller_count=len(right[b]))
+    counts=Counter(v["target"] for v in proposals.values())
+    pairs.update({a:v for a,v in proposals.items() if counts[v["target"]]==1})
 
 
 def relocate(before, after):
@@ -231,6 +273,7 @@ def relocate(before, after):
         if counts[b]==1 and n>=2 and n>sum(votes[a].values())-n:
             pairs[a] = dict(target=b,method="caller lead",shared_callers=n,**leads[a])
     alignment.refine(old,new,pairs)
+    caller_consensus(old,new,pairs)
     result, fields = [], []
     for a,v in old.items():
         match = pairs.get(a,dict(method="unresolved",**leads.get(a,{})))

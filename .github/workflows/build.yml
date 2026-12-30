@@ -1,6 +1,8 @@
 name: Build and attest
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     tags: ['v*']
@@ -27,7 +29,7 @@ jobs:
           architecture: x64
       - name: Install verified wheels
         run: |
-          python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-build.txt -r requirements-test.txt
       - name: Run scanner tests
         run: python -B -m unittest discover -s tests
       - name: Package community edition
@@ -41,6 +43,7 @@ jobs:
         run: |
           echo "digests=$(sha256sum --binary *.zip | sha256sum --binary)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
         with:
           name: DirtyUpdateAnalyzer
           path: build/community/*.zip
@@ -50,7 +53,7 @@ jobs:
   attest:
     name: Attest tested packages and executables
     needs: build
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

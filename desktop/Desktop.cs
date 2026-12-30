@@ -277,6 +277,12 @@ public sealed partial class Desktop {
             var lines=new List<string>();
             if (warnings.Length>0) { lines.Add("Warnings"); lines.AddRange(warnings); lines.Add(""); }
             if (!(bool)info["complete"]) lines.Add("Partial or data-only scan. Automatic comparison requires a full scan.\n");
+            if (info.ContainsKey("coverage")) {
+                var coverage=(Json)info["coverage"];
+                lines.Add("Comparison   "+coverage["comparison"]);
+                lines.Add("Review tasks   "+((Json)info["sections"])["tasks"]);
+                lines.Add("Gameplay verification   "+coverage["verification"]+"\n");
+            }
             lines.AddRange(counts.Select(x=>x.Key+"    "+x.Value));
             lines.Add("\nOpen report for full details or search above.");
             Box("Results").Text=String.Join(Environment.NewLine,lines);

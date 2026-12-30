@@ -227,28 +227,3 @@ def override_review(old,new,index,changed):
                 else:
                     yield dict(**info,**diff,override=edit["new"] if edit else diff["old"],
                                review="Divergent edit" if edit else "Carries previous default")
-
-
-def source_hits(roots,changed):
-    """Literal references are leads only. Never execute mod source."""
-    terms = defaultdict(set)
-    for row in changed:
-        for term in (row["asset"],Path(row["asset"]).name,Path(row["asset"]).stem):
-            if len(term)>=4:
-                terms[term.lower()].add(row["asset"])
-    if not terms:
-        return
-    for root in roots:
-        for p in sorted(root.rglob("*")):
-            if p.suffix.lower() not in {".lua",".luau",".cpp",".c",".h",".hpp",".inl",".cs",".rs",".toml",".json",".py"}:
-                continue
-            if any(x in {".git","build","third_party","node_modules"} for x in p.relative_to(root).parts):
-                continue
-            if not p.is_file() or not p.resolve().is_relative_to(root.resolve()) or p.stat().st_size>4<<20:
-                continue
-            for n,line in enumerate(p.read_text(encoding="utf-8-sig",errors="replace").splitlines(),1):
-                for token in set(re.findall(r"[\w./-]+",line.lower())):
-                    for hit in {token,Path(token).name,Path(token).stem} & terms.keys():
-                        for asset in sorted(terms[hit]):
-                            yield dict(asset=asset,file=str(p),line=n,token=hit)
-

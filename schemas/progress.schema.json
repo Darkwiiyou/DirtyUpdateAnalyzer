@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DirtyUpdateAnalyzer progress 1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "dirttown.progress/1"
+    },
+    "report": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "enum": [
+              "reviewed",
+              "open",
+              "deferred",
+              "failed"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "note",
+          "evidence_sha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "report",
+    "records"
+  ],
+  "additionalProperties": false
+}

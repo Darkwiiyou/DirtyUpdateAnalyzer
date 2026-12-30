@@ -13,11 +13,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT/"tools/inspector"
 PUBLIC = ("community.py","update_scan.py","game_assets.py","game_image.py",
+          "watch_evidence.py","builds.json","build_evidence.py","project_inputs.py","practice.py","query_store.py","review_tasks.py",
           "executable_map.py","instruction_alignment.py","reference_data.py","packreader.py","asset_graph.py",
           "captures.py","dump_scene.py","report.html","LICENSE-MasterKnack.txt")
 NAME = "DirtTownUpdateAnalyzer"
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 DESKTOP = "DirtyUpdateAnalyzer.exe"
+SCHEMAS = tuple("schemas/"+name+".schema.json" for name in
+                "project catalog report tasks page truth watch progress error scan".split())
+GUIDES = ("AGENTS.md","WORKFLOW.md",*SCHEMAS)
 EXAMPLES = ("ExampleReports/staging4-27535554-to-27601761.html",
             "ExampleReports/staging4-27601761-to-27634278.html")
 
@@ -38,8 +42,10 @@ def inputs():
     files["THIRD_PARTY_NOTICES.txt"] = ROOT/"THIRD_PARTY_NOTICES.txt"
     for name in ("tools/game_files.py","build_community.py","make_examples.py","COMMUNITY.md","tests/test_community.py","Scan.cmd",
                  "desktop/Main.xaml","desktop/Desktop.cs","desktop/Guide.cs","tests/DesktopTest.cs",
-                 "requirements-build.txt","tests/check_packages.py"):
+                 "requirements-build.txt","requirements-test.txt","tests/check_packages.py","tests/test_workflow.py",*GUIDES):
         files[name] = ROOT/name
+    if (ROOT/"PUBLIC_AGENTS.md").exists():
+        files["AGENTS.md"]=ROOT/"PUBLIC_AGENTS.md"
     refs = ROOT/"build/compact.json.gz"
     if refs.exists():
         files["build/compact.json.gz"] = refs
@@ -97,7 +103,7 @@ def build(signing=None):
     output = root/"portable"
     output.mkdir(exist_ok=True)
     gui = desktop(src,output)
-    data = ["tools/inspector/report.html","tools/inspector/LICENSE-MasterKnack.txt"]
+    data = ["tools/inspector/report.html","tools/inspector/builds.json","tools/inspector/LICENSE-MasterKnack.txt"]
     if "build/compact.json.gz" in files:
         data.append("build/compact.json.gz")
     options = [s for f in data for s in ("--add-data",str(src/f)+os.pathsep+".")]
@@ -117,6 +123,7 @@ def build(signing=None):
     license_python = next(Path(sys.base_prefix)/name for name in ("LICENSE_PYTHON.txt","LICENSE.txt","LICENSE")
                           if (Path(sys.base_prefix)/name).exists())
     payload = {exe.name:exe,gui.name:gui,"Scan.cmd":src/"Scan.cmd","README.md":src/"COMMUNITY.md",
+               **{name:src/name for name in GUIDES},"builds.json":src/"tools/inspector/builds.json",
                "LICENSE-iced-x86.txt":license_iced,"LICENSE-Python.txt":license_python,
                "LICENSE-MasterKnack.txt":src/"tools/inspector/LICENSE-MasterKnack.txt"}
     if signing:
